@@ -54,7 +54,7 @@ function api(b){
 }
 function sendFile(req,res,f){
  fs.stat(f,(e,s)=>{if(e||!s.isFile()){res.writeHead(404);return res.end()}
-  const h={'Content-Type':MIME[path.extname(f).slice(1)]||'application/octet-stream','Accept-Ranges':'bytes','X-Content-Type-Options':'nosniff'};
+  const h={'Content-Type':MIME[path.extname(f).slice(1)]||'application/octet-stream','Accept-Ranges':'bytes','Cache-Control':req.url.startsWith('/m/')?'public, max-age=31536000, immutable':'no-cache','X-Content-Type-Options':'nosniff'};
   const m=/bytes=(\d*)-(\d*)/.exec(req.headers.range||'');let a=0,z=s.size-1,code=200;
   if(m&&(m[1]||m[2])){if(m[1]){a=+m[1];if(m[2])z=Math.min(+m[2],z)}else a=Math.max(0,s.size-+m[2]);if(a>z){res.writeHead(416);return res.end()}code=206;h['Content-Range']=`bytes ${a}-${z}/${s.size}`}
   h['Content-Length']=Math.max(0,z-a+1);res.writeHead(code,h);if(!s.size)return res.end();fs.createReadStream(f,{start:a,end:z}).pipe(res)});
