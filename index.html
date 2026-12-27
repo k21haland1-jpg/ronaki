@@ -1,0 +1,13 @@
+<!doctype html><html lang="ckb" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ڕووناکی</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10231a;color:#fff;font:16px/1.5 system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column}
+#main{flex:1;overflow:auto}nav{display:flex;gap:6px;padding:8px 8px calc(12px + env(safe-area-inset-bottom))}nav button{flex:1}
+button,.btn{font:bold 14px system-ui;color:#10231a;background:#ffd21f;border:0;border-radius:12px;padding:9px 12px;box-shadow:0 5px 0 #a98600,0 7px 10px #0007;margin:3px;cursor:pointer;display:inline-block;text-align:center}
+button:active,.btn:active{transform:translateY(5px);box-shadow:0 0 0 #a98600}button.on{background:#e8323c;color:#fff;box-shadow:0 5px 0 #8c1018}
+input:not([type=file]):not([type=checkbox]){width:100%;padding:12px;margin:5px 0;border-radius:10px;border:2px solid #278e43;font:inherit}
+.box{padding:16px}.feed{height:100%;overflow:auto;scroll-snap-type:y mandatory}.card{height:100%;scroll-snap-align:start;display:flex;flex-direction:column;background:#000}
+.card>video,.card>img{flex:1;min-height:0;width:100%;object-fit:contain}.acts{padding:4px 8px}.av{width:42px;height:42px;border-radius:50%;object-fit:cover;vertical-align:middle;background:#278e43;border:2px solid #ffd21f}
+.row{display:flex;align-items:center;gap:8px;padding:8px 0}.row b{flex:1}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}.grid>*{width:100%;aspect-ratio:3/4;object-fit:cover}
+.msg{background:#1d3b2c;padding:8px 12px;border-radius:14px;margin:6px 0;width:fit-content;max-width:80%}.mine{background:#278e43;margin-inline-start:auto}.msg video,.msg img,#live{max-width:100%}
+</style><div id="main"></div><nav id="nav"></nav><script src="app.js"></script></html>
