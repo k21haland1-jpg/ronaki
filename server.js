@@ -14,7 +14,7 @@ const hash=(p,s)=>c.scryptSync(p,s,32).toString('hex');
 const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const followers=n=>Object.keys(db.users).filter(u=>db.users[u].following.includes(n));
 const pub=(n,me)=>{const u=db.users[n],f=followers(n);return{name:n,avatar:u.avatar,followers:f.length,likes:db.posts.reduce((t,p)=>t+(p.user===n?p.likes.length:0),0),following:u.following.length,isFollowed:f.includes(me),friend:f.includes(me)&&u.following.includes(me),coins:n===me?u.coins:undefined,canLive:f.length>=LIVE_FOLLOWERS}};
-const view=(p,me)=>({id:p.id,user:p.user,avatar:db.users[p.user].avatar,url:p.url,type:p.type,text:p.text,story:p.story,likes:p.likes.length,liked:p.likes.includes(me),saved:p.saves.includes(me),reposts:p.reposts.length,reposted:p.reposts.includes(me),views:p.views.length,flowers:p.flowers});
+const view=(p,me)=>({id:p.id,user:p.user,avatar:db.users[p.user].avatar,url:p.url,type:p.type,text:p.text,story:p.story,likes:p.likes.length,liked:p.likes.includes(me),saved:p.saves.includes(me),reposts:p.reposts.length,reposted:p.reposts.includes(me),views:p.views.length,flowers:p.flowers,comments:(p.comments||[]).length});
 const isMedia=u=>/^\/m\/[a-f0-9]{24}\.(jpg|png|webp|gif|mp4|webm|mov)$/.test(u)&&fs.existsSync(path.join(MEDIA,u.slice(3)));
 const kind=u=>/(mp4|webm|mov)$/.test(u)?'video':'image';
 const fail=m=>{throw new Error(m)};
@@ -37,6 +37,8 @@ function api(b){
   case'post':if(!isMedia(b.url))fail('فایل نەدۆزرایەوە');db.posts.push({id:c.randomUUID(),user:me,url:b.url,type:kind(b.url),text:String(b.text||'').slice(0,300),story:!!b.story,t:Date.now(),likes:[],saves:[],reposts:[],views:[],paid:false,flowers:0});break;
   case'avatar':if(!isMedia(b.url)||kind(b.url)!=='image')fail('تەنها وێنە');U.avatar=b.url;break;
   case'toggle':{if(!['likes','saves','reposts'].includes(b.k))fail('هەڵە');const p=post(),a=p[b.k],i=a.indexOf(me);i<0?a.push(me):a.splice(i,1);save();return view(p,me)}
+  case'comment':{const p=post(),text=String(b.text||'').trim().slice(0,300);if(!text)fail('کۆمێنتەکە بەتاڵە');(p.comments||(p.comments=[])).push({user:me,text,t:Date.now()});save()}
+  case'comments':return (post().comments||[]).slice(-200).map(c=>({...c,avatar:db.users[c.user].avatar}));
   case'view':{const p=post();if(p.user!==me&&!p.views.includes(me)){p.views.push(me);if(!p.paid&&!p.story&&p.views.length>=REWARD_VIEWS){p.paid=true;db.users[p.user].coins+=REWARD}save()}return{}}
   case'flower':{const p=post();if(p.user===me)fail('ناتوانیت گوڵ بۆ خۆت بنێریت');if(U.coins<FLOWER)fail('کۆینت بەس نییە');U.coins-=FLOWER;db.users[p.user].coins+=FLOWER;p.flowers++;save();return view(p,me)}
   case'follow':{const n=other();if(n===me)fail('ئەمە خۆتی');const i=U.following.indexOf(n);i<0?U.following.push(n):U.following.splice(i,1);save();return pub(n,me)}
