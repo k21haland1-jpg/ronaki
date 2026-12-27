@@ -1,4 +1,5 @@
-const http=require('http'),fs=require('fs'),path=require('path'),c=require('crypto');
+const http=require('http'),fs=require('fs'),path=require('path'),c=require('crypto'),zlib=require('zlib');
+const zipped={};
 const DATA=process.env.DATA_DIR||process.env.RAILWAY_VOLUME_MOUNT_PATH||__dirname;
 const MEDIA=path.join(DATA,'media'),DB=path.join(DATA,'data.json');
 const STATIC=['index.html','app.js','manifest.json','icon.png'];
@@ -53,13 +54,19 @@ function api(b){
  save();return{};
 }
 function sendFile(req,res,f){
+ const name=path.basename(f),gz=/gzip/.test(req.headers['accept-encoding']||'');
+ if(gz&&path.dirname(f)===__dirname&&/^(index\.html|app\.js|manifest\.json)$/.test(name)){
+  const b=zipped[name]||(zipped[name]=zlib.gzipSync(fs.readFileSync(f)));
+  res.writeHead(200,{'Content-Type':MIME[path.extname(f).slice(1)],'Content-Encoding':'gzip','Cache-Control':'no-cache'});return res.end(b)}
  fs.stat(f,(e,s)=>{if(e||!s.isFile()){res.writeHead(404);return res.end()}
   const h={'Content-Type':MIME[path.extname(f).slice(1)]||'application/octet-stream','Accept-Ranges':'bytes','Cache-Control':req.url.startsWith('/m/')?'public, max-age=31536000, immutable':'no-cache','X-Content-Type-Options':'nosniff'};
   const m=/bytes=(\d*)-(\d*)/.exec(req.headers.range||'');let a=0,z=s.size-1,code=200;
   if(m&&(m[1]||m[2])){if(m[1]){a=+m[1];if(m[2])z=Math.min(+m[2],z)}else a=Math.max(0,s.size-+m[2]);if(a>z){res.writeHead(416);return res.end()}code=206;h['Content-Range']=`bytes ${a}-${z}/${s.size}`}
   h['Content-Length']=Math.max(0,z-a+1);res.writeHead(code,h);if(!s.size)return res.end();fs.createReadStream(f,{start:a,end:z}).pipe(res)});
 }
-const json=(res,code,o)=>{res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(o))};
+const json=(res,code,o)=>{let b=JSON.stringify(o);const h={'Content-Type':'application/json'};
+ if(b.length>1024&&/gzip/.test(res.req.headers['accept-encoding']||'')){b=zlib.gzipSync(b);h['Content-Encoding']='gzip'}
+ res.writeHead(code,h);res.end(b)};
 http.createServer((req,res)=>{
  const url=req.url.split('?')[0];
  if(req.method==='POST'&&url==='/upload'){
