@@ -12,7 +12,7 @@ const MIME={html:'text/html; charset=utf-8',svg:'image/svg+xml',json:'applicatio
 const hash=(p,s)=>c.scryptSync(p,s,32).toString('hex');
 const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const followers=n=>Object.keys(db.users).filter(u=>db.users[u].following.includes(n));
-const pub=(n,me)=>{const u=db.users[n],f=followers(n);return{name:n,avatar:u.avatar,followers:f.length,following:u.following.length,isFollowed:f.includes(me),friend:f.includes(me)&&u.following.includes(me),coins:n===me?u.coins:undefined,canLive:f.length>=LIVE_FOLLOWERS}};
+const pub=(n,me)=>{const u=db.users[n],f=followers(n);return{name:n,avatar:u.avatar,followers:f.length,likes:db.posts.reduce((t,p)=>t+(p.user===n?p.likes.length:0),0),following:u.following.length,isFollowed:f.includes(me),friend:f.includes(me)&&u.following.includes(me),coins:n===me?u.coins:undefined,canLive:f.length>=LIVE_FOLLOWERS}};
 const view=(p,me)=>({id:p.id,user:p.user,avatar:db.users[p.user].avatar,url:p.url,type:p.type,text:p.text,story:p.story,likes:p.likes.length,liked:p.likes.includes(me),saved:p.saves.includes(me),reposts:p.reposts.length,reposted:p.reposts.includes(me),views:p.views.length,flowers:p.flowers});
 const isMedia=u=>/^\/m\/[a-f0-9]{24}\.(jpg|png|webp|gif|mp4|webm|mov)$/.test(u)&&fs.existsSync(path.join(MEDIA,u.slice(3)));
 const kind=u=>/(mp4|webm|mov)$/.test(u)?'video':'image';
